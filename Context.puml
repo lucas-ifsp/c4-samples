@@ -1,0 +1,20 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+SHOW_PERSON_OUTLINE()
+
+Person(customer, Customer,  "A customer of the bank, with personal bank accounts")
+
+System(system, "Internet Banking System", "Allow costumers to view information about their bank accounts and make payments.")
+
+System_Ext(email_system, "E-Mail System", "The internal Microsoft Exchange system")
+System_Ext(banking_system, "Mainframe Banking System", "Stores all of the core banking information about customers, accounts, transactions, etc.")
+
+Rel(customer, system, "View account balances and make payments using")
+Rel_Back(customer, email_system, "Sends e-mails to")
+Rel_Back_Neighbor(banking_system, system, "View account balances and make payments using")
+Rel_Neighbor(system, email_system, "Sends e-mails using")
+
+SHOW_LEGEND()
+
+@enduml

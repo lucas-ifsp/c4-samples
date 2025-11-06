@@ -1,0 +1,32 @@
+
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+left to right direction
+
+Container(spa, "Single Page Application", "Container: TypeScript, Angular", "Provides all the internet banking functionality to customers via their web browser.")
+Container(ma, "Mobile App", "Container: Android, Kotlin", "Provides a limited subset ot the internet banking functionality to customers via their mobile mobile device.")
+ContainerDb(db, "Database", "Container: Relational Database", "Stores user registration information, hashed authentication credentials, access logs, etc.")
+System_Ext(mbs, "Mainframe Banking System", "Stores all of the core banking information about customers, accounts, transactions, etc.")
+
+Container_Boundary(api, "API Application") {
+    Component(sign, "Sign In Controller", "Component: MVC Rest Controller", "Allows users to sign in to the internet banking system")
+    Component(accounts, "Accounts Summary Controller", "Component: MVC Rest Controller", "Provides customers with a summary of their bank accounts")
+    Component(security, "Security Component", "Component: Spring Bean", "Provides functionality related to singing in, changing passwords, etc.")
+    Component(mbsfacade, "Mainframe Banking System Facade", "Component: Spring Bean", "A facade onto the mainframe banking system.")
+
+    Rel(sign, security, "Uses")
+    Rel(accounts, mbsfacade, "Uses")
+    Rel(security, db, "Read & write to", "JDBC")
+    Rel(mbsfacade, mbs, "Make API Calls to", "XML/HTTPS")
+}
+
+Rel(spa, sign, "Make API Calls to", "JSON/HTTPS")
+Rel(spa, accounts, "Make API Calls to", "JSON/HTTPS")
+
+Rel(ma, sign, "Make API Calls to", "JSON/HTTPS")
+Rel(ma, accounts, "Make API Calls to", "JSON/HTTPS")
+
+SHOW_LEGEND()
+
+@enduml

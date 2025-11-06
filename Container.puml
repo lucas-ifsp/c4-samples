@@ -1,0 +1,34 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+SHOW_PERSON_OUTLINE()
+
+Person(customer, Customer,  "A customer of the bank, with personal bank accounts")
+
+System_Boundary(c1, "Internet Banking") {
+    Container (web_app, "Web Application", "Container: Java Spring MVC", "Delivers the static content and the Internet banking SPA")
+    Container (spa, "Single-Page App", "Container: TypeScript, Angular", "Provides all the Internet banking functionality to customers via their web browser")
+    Container (mobile_app, "Mobile App", "Container: Android, Kotlin", "Provides a limited subset of the Internet banking functionality to customers via their mobile device")
+    ContainerDb(database, "Database", "Container: Relational Database", "Stores user registration information, hashed auth credentials, access logs, etc.")
+    Container(backend_api, "API Application", "Container: Java and Spring MVC", "Provides Internet banking functionality via API")
+}
+
+System_Ext(email_system, "E-Mail System", "The internal Microsoft Exchange system")
+System_Ext(banking_system, "Mainframe Banking System", "Stores all of the core banking information about customers, accounts, transactions, etc.")
+
+Rel(customer, web_app, "Uses", "HTTPS")
+Rel(customer, spa, "Uses", "HTTPS")
+Rel(customer, mobile_app, "Uses")
+
+Rel_Neighbor(web_app, spa, "Delivers")
+Rel(spa, backend_api, "Make API Calls to", "JSON/HTTPS")
+Rel(mobile_app, backend_api, "Make API Calls to", "JSON/HTTPS")
+Rel_Back_Neighbor(database, backend_api, "Reads from and writes to", "JDBC")
+
+Rel_Back(customer, email_system, "Sends e-mails to")
+Rel_Back(email_system, backend_api, "Sends e-mails using", "SMTP")
+Rel_Neighbor(backend_api, banking_system, "Make API Calls to", "XML/HTTPS")
+
+SHOW_FLOATING_LEGEND()
+
+@enduml
